@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ROT- och RUT-kalkylator 2026 — räkna ut ditt avdrag</title>
+  <meta name="description" content="Gratis kalkylator för rotavdrag och rutavdrag 2026: ROT ger 30 % av arbetskostnaden (max 50 000 kr), RUT ger 50 % (max 75 000 kr). Öppen källkod." />
+  <link rel="canonical" href="https://github.com/Frandsenengineering/rot-rut-kalkylator" />
+  <style>
+    :root {
+      --green: #356b54;
+      --green-dark: #244b39;
+      --cream: #fafaf7;
+      --ink: #202923;
+      --muted: #6e6e73;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    main {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+      flex: 1;
+    }
+    h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 1.05rem; line-height: 1.6; margin: 0 0 28px; }
+    .lead strong { color: var(--ink); }
+    .card {
+      background: #fff;
+      border: 1px solid rgba(53, 107, 84, 0.15);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f5f5f7;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .toggle button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--green);
+    }
+    .toggle button[aria-pressed="true"] {
+      background: var(--green);
+      color: #fff;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 16px; }
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      font-size: 1.1rem;
+      border: 1px solid rgba(32, 41, 35, 0.15);
+      border-radius: 12px;
+      outline: none;
+    }
+    input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(53, 107, 84, 0.18); }
+    .hint { font-size: 0.78rem; color: var(--muted); margin: -6px 0 0; line-height: 1.5; }
+    .results { display: grid; gap: 12px; margin-top: 24px; }
+    .result {
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--cream);
+      border: 1px solid rgba(32, 41, 35, 0.08);
+    }
+    .result.primary { background: var(--green); border: none; color: #fff; }
+    .result .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
+    .result .value { font-size: 1.5rem; font-weight: 700; margin-top: 2px; }
+    .empty { color: var(--muted); font-size: 0.9rem; }
+    .warning {
+      margin-top: 16px;
+      background: #fffbeb;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+    .facts { margin-top: 40px; font-size: 0.95rem; line-height: 1.7; }
+    .facts h2 { font-size: 1.25rem; margin: 0 0 10px; }
+    .facts ul { padding-left: 20px; margin: 0; }
+    .facts li { margin-bottom: 8px; }
+    .source { margin-top: 32px; font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+    .source a { color: var(--green); }
+    footer {
+      border-top: 1px solid rgba(32, 41, 35, 0.08);
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--green); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ROT- och RUT-kalkylator 2026</h1>
+    <p class="lead">
+      <strong>ROT ger 30 %</strong> av arbetskostnaden (max 50 000 kr per person och år),
+      <strong>RUT ger 50 %</strong> (max 75 000 kr). Sammanlagt högst 75 000 kr per år.
+    </p>
+
+    <div class="card">
+      <div class="toggle" role="group" aria-label="Välj avdragstyp">
+        <button id="btn-rot" aria-pressed="true">ROT-avdrag</button>
+        <button id="btn-rut" aria-pressed="false">RUT-avdrag</button>
+      </div>
+
+      <label>
+        Arbetskostnad inkl. moms (kr)
+        <input id="labor" type="text" inputmode="decimal" placeholder="t.ex. 40 000" />
+      </label>
+      <label>
+        Redan utnyttjat rot/rut i år (kr)
+        <input id="used" type="text" inputmode="decimal" placeholder="0" />
+      </label>
+      <p class="hint">
+        Bara arbetskostnaden räknas — material, resor och maskiner ger inget avdrag.
+        Osäker på vad du använt? Lämna noll.
+      </p>
+
+      <div class="results" id="results" hidden>
+        <div class="result primary">
+          <div class="label" id="deduction-label">Ditt avdrag</div>
+          <div class="value" id="deduction"></div>
+        </div>
+        <div class="result">
+          <div class="label">Du betalar</div>
+          <div class="value" id="pay"></div>
+        </div>
+        <div class="result">
+          <div class="label">Kvar av årets utrymme</div>
+          <div class="value" id="remaining"></div>
+        </div>
+      </div>
+      <p class="warning" id="warning" hidden>
+        Du verkar redan ha använt hela årets avdragsutrymme. Avdragen är per
+        person — hushållets övriga vuxna kan ha egna tak.
+      </p>
+    </div>
+
+    <section class="facts">
+      <h2>Reglerna 2026 i korthet</h2>
+      <ul>
+        <li>Företaget drar avdraget direkt på fakturan och hämtar resten från Skatteverket — du ansöker inte själv.</li>
+        <li>Betalningen måste vara elektronisk (kort, Swish, bank).</li>
+        <li>Avdraget hamnar på det år du betalar fakturan.</li>
+        <li>Taken gäller per person — två vuxna i hushållet kan få upp till 150 000 kr sammanlagt.</li>
+        <li>Från 1 januari 2027 skärps kraven för företagen (intygande om uppgifter och underentreprenörer) — för dig som kund ändras inget i praktiken.</li>
+      </ul>
+    </section>
+
+    <p class="source">
+      Reglerna är verifierade mot
+      <a href="https://skatteverket.se/privat/fastigheterochbostad/rotarbeteochrutarbete.html">Skatteverkets sidor om rot- och rutarbete</a>
+      i december 2026. Kalkylatorn ger en förenklad beräkning — använd Skatteverkets
+      egen tjänst för exakt uträkning. Öppen källkod (MIT).
+    </p>
+  </main>
+
+  <footer>
+    Byggd av <a href="https://www.bominne.se">Bominne</a> — din digitala bopärm.
+    Logga renoveringar, spara kvitton och få ROT/RUT-sammanställning per år.
+  </footer>
+
+  <script>
+    // Regler 2026 (skatteverket.se, verifierat 2026-12):
+    // ROT: 30 % av arbetskostnaden, högst 50 000 kr/person och år.
+    // RUT: 50 % av arbetskostnaden, högst 75 000 kr/person och år.
+    // Sammanlagt rot + rut: högst 75 000 kr/person och år.
+    const RULES = {
+      rot: { rate: 0.3, cap: 50000, label: "ROT" },
+      rut: { rate: 0.5, cap: 75000, label: "RUT" },
+    };
+    const COMBINED_CAP = 75000;
+
+    let type = "rot";
+    const btnRot = document.getElementById("btn-rot");
+    const btnRut = document.getElementById("btn-rut");
+    const labor = document.getElementById("labor");
+    const used = document.getElementById("used");
+    const results = document.getElementById("results");
+    const warning = document.getElementById("warning");
+    const deductionLabel = document.getElementById("deduction-label");
+    const deductionEl = document.getElementById("deduction");
+    const payEl = document.getElementById("pay");
+    const remainingEl = document.getElementById("remaining");
+
+    function parseAmount(value) {
+      const parsed = Number(String(value).replace(/\s/g, "").replace(",", "."));
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+
+    function formatKr(amount) {
+      return Math.round(amount).toLocaleString("sv-SE") + " kr";
+    }
+
+    function setType(next) {
+      type = next;
+      btnRot.setAttribute("aria-pressed", String(next === "rot"));
+      btnRut.setAttribute("aria-pressed", String(next === "rut"));
+      calculate();
+    }
+
+    function calculate() {
+      const laborCost = parseAmount(labor.value);
+      const usedAmount = parseAmount(used.value);
+      const rule = RULES[type];
+      if (laborCost <= 0) {
+        results.hidden = true;
+        warning.hidden = true;
+        return;
+      }
+      // Förenkling: "använt i år" räknas mot både typ-taket och det
+      // sammanlagda taket.
+      const room = Math.max(0, rule.cap - usedAmount);
+      const combinedRoom = Math.max(0, COMBINED_CAP - usedAmount);
+      const deduction = Math.min(laborCost * rule.rate, room, combinedRoom);
+      deductionLabel.textContent = "Ditt " + rule.label + "-avdrag";
+      deductionEl.textContent = formatKr(deduction);
+      payEl.textContent = formatKr(laborCost - deduction);
+      remainingEl.textContent = formatKr(Math.min(room, combinedRoom) - deduction);
+      results.hidden = false;
+      warning.hidden = deduction > 0;
+    }
+
+    btnRot.addEventListener("click", () => setType("rot"));
+    btnRut.addEventListener("click", () => setType("rut"));
+    labor.addEventListener("input", calculate);
+    used.addEventListener("input", calculate);
+  </script>
+</body>
+</html>
